@@ -1,6 +1,19 @@
+# Build output
 target/
+*.class
+
+# Secrets: keep real values in .env, commit only .env.example
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE
 .idea/
 .vscode/
 *.iml
+
+# Misc
 node_modules/
+*.log
