@@ -1,0 +1,19 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: AI Assistant UI
+Bundle-SymbolicName: com.santhoshbalaguru.aiassistant
+Bundle-Version: 1.0.0.qualifier
+Bundle-ClassPath: .
+Bundle-Vendor: SANTHOSHBALAGURU
+Require-Bundle: org.adempiere.base;bundle-version="13.0.0",
+ org.adempiere.ui.zk;bundle-version="13.0.0"
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Service-Component: OSGI-INF/com.santhoshbalaguru.aiassistant.AIAssistantFormFactory.xml,
+ OSGI-INF/com.santhoshbalaguru.aiassistant.FloatingChatGadgetFactory.xml
+Bundle-ActivationPolicy: lazy
+Import-Package: com.fasterxml.jackson.annotation;version="[2.15.0,3.0.0)",
+ com.fasterxml.jackson.core;version="[2.15.0,3.0.0)",
+ com.fasterxml.jackson.databind;version="[2.15.0,3.0.0)",
+ com.fasterxml.jackson.databind.node;version="[2.15.0,3.0.0)",
+ org.zkoss.zul;version="[10.3.0,11.0.0)"
+Automatic-Module-Name: com.santhoshbalaguru.aiassistant
