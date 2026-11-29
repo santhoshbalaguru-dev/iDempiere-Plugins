@@ -69,7 +69,7 @@ public class ProductTools {
         if (exact.returned() > 0) {
             return exact;
         }
-        return run(token, "contains(Name,'" + text + "')", max);
+        return run(token, "contains(tolower(Name),'" + text.toLowerCase() + "')", max);
     }
 
     private Products run(String token, String filter, int max) {

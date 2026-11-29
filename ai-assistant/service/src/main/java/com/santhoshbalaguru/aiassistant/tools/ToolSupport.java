@@ -81,6 +81,12 @@ final class ToolSupport {
         return f.isObject() ? f.path("id").asInt() : f.asInt();
     }
 
+        /** Id of a foreign-key column, never the record's own id. */
+    static int fkId(JsonNode r, String field) {
+        JsonNode f = r.path(field);
+        return f.isObject() ? f.path("id").asInt() : f.asInt();
+    }
+
     /**
      * " and IsSOTrx eq true/false" for sales/purchase, "" for no restriction,
      * or null when the value is not recognised.

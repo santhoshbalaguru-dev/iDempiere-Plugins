@@ -73,8 +73,8 @@ public class SalesAnalyticsTools {
 
         String filter = "IsSOTrx eq true and DocStatus eq 'CO' and DateInvoiced ge '" + from
                 + "' and DateInvoiced le '" + to + "'";
-        JsonNode res = idempiere.query(token, "c_invoice", filter, "C_BPartner_ID,TotalLines,C_Currency_ID",
-                "DateInvoiced desc", FETCH_CAP);
+                JsonNode res = idempiere.queryAll(token, "c_invoice", filter, "C_BPartner_ID,TotalLines,C_Currency_ID",
+                "DateInvoiced desc", FETCH_CAP, 100);
 
         Map<String, BigDecimal> sums = new LinkedHashMap<>();
         Map<String, Integer> counts = new LinkedHashMap<>();

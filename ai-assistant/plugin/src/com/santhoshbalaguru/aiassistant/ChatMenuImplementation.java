@@ -1,7 +1,7 @@
 package com.santhoshbalaguru.aiassistant;
 
-import org.adempiere.webui.factory.IUserPanelMenu;
-import org.adempiere.webui.panel.UserPanelMenu;
+import org.adempiere.webui.factory.*;
+import org.adempiere.webui.panel.*;
 import org.zkoss.zk.ui.Component;
 import org.zkoss.zk.ui.Page;
 import org.zkoss.zk.ui.event.Event;

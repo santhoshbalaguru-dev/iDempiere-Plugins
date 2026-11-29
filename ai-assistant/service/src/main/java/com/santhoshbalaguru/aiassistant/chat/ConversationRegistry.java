@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import java.util.function.Consumer;
 
 /**
  * Binds each conversation id to the token fingerprint that created it, so one user
@@ -14,10 +15,22 @@ public class ConversationRegistry {
 
     private static final int MAX_CONVERSATIONS = 10_000;
 
-    private final Map<String, String> owners = new LinkedHashMap<>(256, 0.75f, false) {
+    private volatile Consumer<String> onEvict = id -> { };
+
+    /** Called with a conversation id when the registry drops it, so its history can be cleared too. */
+    public void onEvict(Consumer<String> callback) {
+        this.onEvict = callback;
+    }
+
+    // accessOrder=true: the entry dropped is the least recently used, not the oldest created.
+    private final Map<String, String> owners = new LinkedHashMap<>(256, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
-            return size() > MAX_CONVERSATIONS;
+            if (size() > MAX_CONVERSATIONS) {
+                onEvict.accept(eldest.getKey());
+                return true;
+            }
+            return false;
         }
     };
 

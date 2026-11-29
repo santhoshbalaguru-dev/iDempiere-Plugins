@@ -1,5 +1,4 @@
-package com.santhoshbalaguru.aiassistant.ui;
-
+package com.santhoshbalaguru.aiassistant;
 import org.adempiere.webui.factory.IUserPanelMenu;
 import org.adempiere.webui.factory.IUserPanelMenuFactory;
 

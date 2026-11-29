@@ -15,8 +15,7 @@ import org.springframework.stereotype.Service;
 
 import com.santhoshbalaguru.aiassistant.config.AssistantProperties;
 import com.santhoshbalaguru.aiassistant.security.TokenVerifier;
-import com.santhoshbalaguru.aiassistant.tools.OrderTools;
-import com.santhoshbalaguru.aiassistant.tools.PurchaseOrderTools;
+import com.santhoshbalaguru.aiassistant.tools.*;
 
 @Service
 public class ChatService {
@@ -30,7 +29,17 @@ public class ChatService {
 
     public ChatService(ChatClient.Builder builder,
                        PurchaseOrderTools purchaseOrderTools,
+                       SalesOrderTools salesOrderTools,
                        OrderTools orderTools,
+                       OrderLineTools orderLineTools,
+                       InvoiceTools invoiceTools,
+                       PaymentTools paymentTools,
+                       ShipmentTools shipmentTools,
+                       DocumentStatusTools documentStatusTools,
+                       BusinessPartnerTools businessPartnerTools,
+                       ProductTools productTools,
+                       InventoryTools inventoryTools,
+                       SalesAnalyticsTools salesAnalyticsTools,
                        ConversationRegistry conversations,
                        AssistantProperties props,
                        @Value("classpath:prompts/system.txt") Resource systemPrompt) {
@@ -43,8 +52,11 @@ public class ChatService {
         ChatMemory memory = MessageWindowChatMemory.builder()
                 .maxMessages(props.chat().memoryMessages())
                 .build();
+        conversations.onEvict(memory::clear);
         this.chatClient = builder
-                .defaultTools(purchaseOrderTools, orderTools)
+                .defaultTools(purchaseOrderTools, salesOrderTools, orderTools, orderLineTools,
+                invoiceTools, paymentTools, shipmentTools, documentStatusTools,
+                businessPartnerTools, productTools, inventoryTools, salesAnalyticsTools)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
                 .build();
     }

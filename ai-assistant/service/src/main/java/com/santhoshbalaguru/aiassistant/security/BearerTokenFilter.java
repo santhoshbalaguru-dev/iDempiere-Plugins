@@ -11,6 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.client.RestClientException;
 
 /**
  * Accepts the iDempiere role-scoped token as the bearer credential. The token is verified
@@ -31,8 +32,17 @@ public class BearerTokenFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
-            String token = header.substring(PREFIX.length()).trim();
-            if (!token.isEmpty() && verifier.isValid(token)) {
+                        String token = header.substring(PREFIX.length()).trim();
+            boolean valid;
+            try {
+                valid = !token.isEmpty() && verifier.isValid(token);
+            } catch (RestClientException e) {
+                // iDempiere unreachable or failing: not an auth problem, so don't answer 401.
+                // setStatus (not sendError) avoids a dispatch to /error.
+                response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+                return;
+            }
+            if (valid) {
                 var auth = new UsernamePasswordAuthenticationToken(
                         TokenVerifier.fingerprint(token), token,
                         List.of(new SimpleGrantedAuthority("ROLE_USER")));

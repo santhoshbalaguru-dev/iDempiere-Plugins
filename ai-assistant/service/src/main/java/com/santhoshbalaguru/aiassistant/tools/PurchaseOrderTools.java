@@ -7,9 +7,7 @@ import com.santhoshbalaguru.aiassistant.idempiere.JsonText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
@@ -26,27 +24,13 @@ public class PurchaseOrderTools {
     private static final int MAX_LIMIT = 50;
     private static final String DEFAULT_STATUS = "pending";
 
-    /**
-     * Status groups the model can ask for, mapped to iDempiere DocStatus codes.
-     * "pending" keeps the original meaning: Drafted or In Progress.
-     */
-    private static final Map<String, List<String>> STATUS_GROUPS = Map.of(
-            "pending", List.of("DR", "IP"),
-            "drafted", List.of("DR"),
-            "in_progress", List.of("IP"),
-            "not_completed", List.of("DR", "IP", "NA", "WP", "WC"),
-            "not_approved", List.of("NA"),
-            "completed", List.of("CO"));
 
     private static final String SELECT =
             "C_Order_ID,DocumentNo,DateOrdered,DatePromised,C_BPartner_ID,GrandTotal,C_Currency_ID,DocStatus";
     /** Stable order: many orders share a date. */
     private static final String ORDER_BY = "DateOrdered desc,C_Order_ID desc";
 
-    private static final Comparator<JsonNode> NEWEST_FIRST =
-            Comparator.comparing((JsonNode r) -> r.path("DateOrdered").asText(""))
-                    .thenComparingInt(r -> r.path("id").asInt(r.path("C_Order_ID").asInt()))
-                    .reversed();
+
 
     private final IdempiereClient idempiere;
 
@@ -78,15 +62,16 @@ public class PurchaseOrderTools {
 
         String token = (String) toolContext.getContext().get(ChatService.TOKEN_KEY);
         // Models often send 0 or a negative number for "no limit given".
-        int top = (limit == null || limit <= 0) ? DEFAULT_LIMIT : Math.min(limit, MAX_LIMIT);
-
-        String key = (status == null || status.isBlank())
-                ? DEFAULT_STATUS
-                : status.trim().toLowerCase().replace(' ', '_').replace('-', '_');
-        List<String> codes = STATUS_GROUPS.get(key);
+        int top = ToolSupport.limit(limit, DEFAULT_LIMIT, MAX_LIMIT);
+                String key = ToolSupport.option(status).replace(' ', '_').replace('-', '_');
+        if (key.isEmpty()) {
+            key = DEFAULT_STATUS;
+        }
+        List<String> codes = ToolSupport.STATUS_GROUPS.get(key);
         if (codes == null) {
             return new PendingPurchaseOrders(0, 0, List.of(),
-                    "status must be one of: " + String.join(", ", STATUS_GROUPS.keySet()) + ", or left out.");
+                                        "status must be one of: " + String.join(", ", ToolSupport.STATUS_GROUPS.keySet())
+                            + ", or left out.");
         }
 
         // One simple query per status code, merged here. This avoids relying on the REST
@@ -100,7 +85,7 @@ public class PurchaseOrderTools {
             res.path("records").forEach(rows::add);
             total += res.path("row-count").asInt(rows.size() - before);
         }
-        rows.sort(NEWEST_FIRST);
+        rows.sort(ToolSupport.NEWEST_ORDER_FIRST);
         if (rows.size() > top) {
             rows = rows.subList(0, top);
         }
@@ -116,7 +101,7 @@ public class PurchaseOrderTools {
                     JsonText.of(r, "DateOrdered"),
                     JsonText.of(r, "DatePromised"),
                     JsonText.of(r, "C_BPartner_ID"),
-                    decimalOrNull(r, "GrandTotal"),
+                    ToolSupport.decimalOrNull(r, "GrandTotal"),
                     JsonText.of(r, "C_Currency_ID"),
                     JsonText.of(r, "DocStatus")));
         }
@@ -128,9 +113,4 @@ public class PurchaseOrderTools {
         return new PendingPurchaseOrders(orders.size(), total, orders, note);
     }
 
-    /** Null when the field is absent, so a hidden column is not reported as 0. */
-    private static BigDecimal decimalOrNull(JsonNode r, String field) {
-        JsonNode n = r.path(field);
-        return n.isNumber() ? n.decimalValue() : null;
-    }
 }

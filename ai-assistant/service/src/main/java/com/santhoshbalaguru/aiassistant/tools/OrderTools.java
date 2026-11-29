@@ -8,8 +8,6 @@ import com.santhoshbalaguru.aiassistant.idempiere.JsonText;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
@@ -23,10 +21,6 @@ public class OrderTools {
     private static final Logger log = LoggerFactory.getLogger(OrderTools.class);
 
     private static final int MAX_MATCHES = 5;
-    /** Document numbers are short; this also keeps quotes and operators out of the filter. */
-    private static final Pattern SAFE_DOCUMENT_NO = Pattern.compile("[A-Za-z0-9._/\\- ]{1,30}");
-    /** Values an LLM tends to send when it means "no restriction". */
-    private static final Set<String> ANY_TYPE = Set.of("all", "both", "any", "either", "null", "none");
     private static final String SELECT =
             "C_Order_ID,DocumentNo,DateOrdered,DatePromised,C_BPartner_ID,TotalLines,GrandTotal,"
                     + "C_Currency_ID,DocStatus,IsSOTrx,C_DocTypeTarget_ID,POReference";
@@ -73,25 +67,19 @@ public class OrderTools {
         String idFilter;
         if (hasOrderId) {
             idFilter = "C_Order_ID eq " + orderId;
-        } else if (hasDocNo && SAFE_DOCUMENT_NO.matcher(docNo).matches()) {
+        } else if (hasDocNo && ToolSupport.SAFE_DOCUMENT_NO.matcher(docNo).matches()) {
             idFilter = "DocumentNo eq '" + docNo + "'";
         } else {
             return new OrderLookupResult(0, 0, List.of(),
                     "Provide a valid documentNo (letters, digits and . _ / - only) or a positive numeric orderId.");
         }
 
-        String filter = idFilter;
-        String type = orderType == null ? "" : orderType.trim().toLowerCase();
-        if (!type.isEmpty() && !ANY_TYPE.contains(type)) {
-            if (type.equals("sales") || type.equals("sale")) {
-                filter += " and IsSOTrx eq true";
-            } else if (type.equals("purchase") || type.equals("purchasing")) {
-                filter += " and IsSOTrx eq false";
-            } else {
-                return new OrderLookupResult(0, 0, List.of(),
-                        "orderType must be 'sales' or 'purchase', or left out.");
-            }
+        String typeClause = ToolSupport.saleOrPurchaseClause(orderType);
+        if (typeClause == null) {
+            return new OrderLookupResult(0, 0, List.of(),
+                    "orderType must be 'sales' or 'purchase', or left out.");
         }
+        String filter = idFilter + typeClause;
 
         JsonNode res = idempiere.query(token, "c_order", filter, SELECT, ORDER_BY, MAX_MATCHES);
 
@@ -110,8 +98,8 @@ public class OrderTools {
                     JsonText.of(r, "DateOrdered"),
                     JsonText.of(r, "DatePromised"),
                     JsonText.of(r, "C_BPartner_ID"),
-                    decimalOrNull(r, "TotalLines"),
-                    decimalOrNull(r, "GrandTotal"),
+                    ToolSupport.decimalOrNull(r, "TotalLines"),
+                    ToolSupport.decimalOrNull(r, "GrandTotal"),
                     JsonText.of(r, "C_Currency_ID"),
                     JsonText.of(r, "DocStatus"),
                     JsonText.of(r, "POReference")));
@@ -140,9 +128,4 @@ public class OrderTools {
         return r.path("IsSOTrx").asBoolean() ? "sales" : "purchase";
     }
 
-    /** Null when the field is absent, so a hidden column is not reported as 0. */
-    private static BigDecimal decimalOrNull(JsonNode r, String field) {
-        JsonNode n = r.path(field);
-        return n.isNumber() ? n.decimalValue() : null;
-    }
 }

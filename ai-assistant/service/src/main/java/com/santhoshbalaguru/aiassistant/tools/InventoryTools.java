@@ -81,8 +81,8 @@ public class InventoryTools {
         }
         ProductTools.Product p = found.products().get(0);
 
-        JsonNode res = idempiere.query(token, "m_storageonhand", "M_Product_ID eq " + p.id(),
-                "M_Locator_ID,QtyOnHand", null, STORAGE_ROWS);
+                JsonNode res = idempiere.queryAll(token, "m_storageonhand", "M_Product_ID eq " + p.id(),
+                "M_Locator_ID,QtyOnHand", null, STORAGE_ROWS, 100);
 
         Map<String, BigDecimal> byLocator = new LinkedHashMap<>();
         BigDecimal total = BigDecimal.ZERO;
@@ -139,7 +139,7 @@ public class InventoryTools {
             if (min == null) {
                 continue;
             }
-            int productId = ToolSupport.idOf(r, "M_Product_ID");
+            int productId = ToolSupport.fkId(r, "M_Product_ID");
             BigDecimal onHand = onHandCache.computeIfAbsent(productId, id -> totalOnHand(token, id));
             if (onHand != null && onHand.compareTo(min) < 0) {
                 low.add(new LowStockItem(
@@ -167,8 +167,8 @@ public class InventoryTools {
     /** Total on hand for a product across all locators, or null if it can't be read. */
     private BigDecimal totalOnHand(String token, int productId) {
         try {
-            JsonNode res = idempiere.query(token, "m_storageonhand", "M_Product_ID eq " + productId,
-                    "QtyOnHand", null, STORAGE_ROWS);
+                        JsonNode res = idempiere.queryAll(token, "m_storageonhand", "M_Product_ID eq " + productId,
+                    "QtyOnHand", null, STORAGE_ROWS, 100);
             BigDecimal sum = BigDecimal.ZERO;
             for (JsonNode r : res.path("records")) {
                 BigDecimal q = ToolSupport.decimalOrNull(r, "QtyOnHand");

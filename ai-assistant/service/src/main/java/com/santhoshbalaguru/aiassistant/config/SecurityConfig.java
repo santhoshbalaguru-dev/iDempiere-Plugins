@@ -33,10 +33,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers("/actuator/health/**").permitAll()
+                        .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new BearerTokenFilter(verifier), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
+    
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(AssistantProperties props) {

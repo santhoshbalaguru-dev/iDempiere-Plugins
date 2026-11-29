@@ -59,7 +59,7 @@ public class PartnerLookup {
         if (exact.returned() > 0) {
             return exact;
         }
-        return run(token, "contains(Name,'" + t + "')" + roleClause, max);
+        return run(token, "contains(tolower(Name),'" + t.toLowerCase() + "')" + roleClause, max);
     }
 
     public Single resolveOne(String token, String text, Role role) {
