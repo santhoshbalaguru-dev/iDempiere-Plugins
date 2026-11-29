@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.LinkedHashMap;
 
 /** Small shared helpers so every tool validates input and reads JSON the same way. */
 final class ToolSupport {
@@ -23,13 +24,15 @@ final class ToolSupport {
     private static final Set<String> ANY = Set.of("all", "both", "any", "either", "null", "none", "n/a");
 
     /** Order status groups mapped to iDempiere DocStatus codes. */
-    static final Map<String, List<String>> STATUS_GROUPS = Map.of(
-            "pending", List.of("DR", "IP"),
-            "drafted", List.of("DR"),
-            "in_progress", List.of("IP"),
-            "not_completed", List.of("DR", "IP", "NA", "WP", "WC"),
-            "not_approved", List.of("NA"),
-            "completed", List.of("CO"));
+        static final Map<String, List<String>> STATUS_GROUPS = new LinkedHashMap<>();
+    static {
+        STATUS_GROUPS.put("pending", List.of("DR", "IP"));
+        STATUS_GROUPS.put("drafted", List.of("DR"));
+        STATUS_GROUPS.put("in_progress", List.of("IP"));
+        STATUS_GROUPS.put("not_approved", List.of("NA"));
+        STATUS_GROUPS.put("completed", List.of("CO"));
+        STATUS_GROUPS.put("not_completed", List.of("DR", "IP", "NA", "WP", "WC"));
+    }
 
     static final Comparator<JsonNode> NEWEST_ORDER_FIRST =
             Comparator.comparing((JsonNode r) -> r.path("DateOrdered").asText(""))

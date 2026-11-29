@@ -8,7 +8,7 @@ Bundle-Vendor: SANTHOSHBALAGURU
 Require-Bundle: org.adempiere.base;bundle-version="13.0.0",
  org.adempiere.ui.zk;bundle-version="13.0.0"
 Bundle-RequiredExecutionEnvironment: JavaSE-17
-Service-Component: OSGI-INF/com.santhoshbalaguru.aiassistant.ChatMenuFactory.xml
+Service-Component: OSGI-INF/ChatMenuFactory.xml
 Bundle-ActivationPolicy: lazy
 Import-Package: com.fasterxml.jackson.annotation;version="[2.15.0,3.0.0)",
  com.fasterxml.jackson.core;version="[2.15.0,3.0.0)",

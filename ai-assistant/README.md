@@ -6,15 +6,16 @@ role, client and org access.
 
 ## Layout
 
-    service/   Spring Boot 3.4, Spring AI 1.0, Java 21
+    service/   Spring Boot 3.4, Spring AI 1.0, Java 17+
     deploy/    docker-compose.yml, .env.example
-    (plugin/ and web/ arrive in later phases)
+    plugin/    iDempiere ZK plugin (floating chat + menu form)
+    (web/ arrives in a later phase)
 
 ## Prerequisites
 
 - iDempiere 13 running with the REST API reachable at `http://localhost:8080/api`
   (the login call below confirms it)
-- JDK 21 and Maven 3.9+
+- JDK 17 or newer and Maven 3.9+
 - Either an OpenAI API key, or Ollama with a tool-capable model: `ollama pull llama3.1`
 
 ## Run locally (PowerShell)
@@ -52,7 +53,7 @@ Pass `$a.conversationId` back as `conversationId` to continue the conversation.
 ## Behaviour to know about
 
 - "Pending" purchase orders means Drafted (DR) or In Progress (IP). Change `PENDING_FILTER`
-  in `PurchaseOrderTools` if your process differs.
+	in `ToolSupport.STATUS_GROUPS` (the `"pending"` entry) if your process differs.
 - Conversation memory is in-process and bound to the token that started it. Re-logging in
   starts a new conversation. Persistent memory comes later.
 - The service verifies each bearer token against iDempiere (cached for 60 s) before calling the LLM.
