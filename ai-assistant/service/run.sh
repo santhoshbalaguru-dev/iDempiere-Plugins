@@ -13,4 +13,4 @@ set -a
 source .env
 set +a
 
-exec mvn spring-boot:run -Dspring-boot.run.profiles="${LLM_PROVIDER:-ollama}"
+exec mvn spring-boot:run

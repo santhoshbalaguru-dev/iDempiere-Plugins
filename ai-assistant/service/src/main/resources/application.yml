@@ -5,7 +5,7 @@ spring:
   application:
     name: idempiere-ai-assistant
   profiles:
-    default: ollama
+    default: openai
   ai:
     # Only the chat model is used; switch off the other model types both starters would create.
     model:
